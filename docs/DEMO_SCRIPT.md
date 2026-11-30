@@ -2,7 +2,7 @@
 
 Judges are not required to watch past three minutes, so the strongest moment comes first and the
 video states the problem in one breath. Record the **live site**, since that is what judges can open:
-`https://crypt-keeper.delightfulwater-add81b23.eastus2.azurecontainerapps.io/`. The numbers below come
+`https://crypt-keeper.calmwater-33e05cb8.eastus2.azurecontainerapps.io/`. The numbers below come
 from a rehearsal against it (Python 3.12, Azure Container Apps), so they are what the screen will show.
 
 ## Before recording

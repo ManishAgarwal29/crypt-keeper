@@ -220,53 +220,64 @@ gcloud run services update crypt-keeper --region us-central1 --update-env-vars C
 
 ## Azure Container Apps (tested)
 
-Deployed and checked with `scripts/smoke_test.py` for `attrdict` and `hyper`: all checks pass, progress
-streams as separate events, and an unlisted package is not executed. Not tested: behaviour of runs longer
-than the ingress timeout (240 s by default), which the listed packages never reach (10 to 20 s).
+**Live:** https://crypt-keeper.calmwater-33e05cb8.eastus2.azurecontainerapps.io/ (deployed from commit `95abb3d`).
 
-`az containerapp up --source .` crashed on Windows with `'charmap' codec can't encode characters`: the CLI
-streams the build log through a console that cannot print some of its characters. Forcing UTF-8 did not
-help. Build without streaming the log instead:
+Checked on the live site with `scripts/smoke_test.py` for all four listed packages: the three revivals pass every check,
+`flask-restplus` is the intended still-dead case, progress streams as separate events through Azure's proxy, an unlisted
+package is not executed and posted source is refused. The rate limit was checked behind Azure's proxy (below). Not tested:
+runs longer than the ingress timeout (240 s by default), which the listed packages never reach (10 to 25 s).
+
+**No Azure registry.** The image is public on GitHub Container Registry, so Azure pulls it without credentials and there is
+no registry to pay for. (An Azure Container Registry costs a fixed amount per day whether or not anyone visits; it cannot be
+deleted after deploying, because every new replica, including each cold start from zero, pulls the image again.)
 
 ```powershell
+# 1. Build and push the image (gh's token needs the write:packages scope)
+$sha = git rev-parse --short HEAD
+docker build --label "org.opencontainers.image.source=https://github.com/ManishAgarwal29/crypt-keeper" -t ghcr.io/manishagarwal29/crypt-keeper:$sha .
+gh auth token | docker login ghcr.io -u ManishAgarwal29 --password-stdin
+docker push ghcr.io/manishagarwal29/crypt-keeper:$sha
+docker logout ghcr.io
+# 2. Once, on GitHub: Packages > crypt-keeper > Package settings > Change visibility > Public.
+#    Check: `docker pull` works with no login.
+
+# 3. Create the app
 az group create -n crypt-keeper-rg -l eastus2
 az containerapp env create -n crypt-keeper-env -g crypt-keeper-rg -l eastus2
-az acr create -n <uniqueregistryname> -g crypt-keeper-rg --sku Basic
-az acr build -r <uniqueregistryname> -t crypt-keeper:v1 --no-logs .      # prints a run ID, e.g. ch3
-az acr task show-run -r <uniqueregistryname> --run-id ch3 --query status -o tsv   # repeat until Succeeded
-
-az acr update -n <uniqueregistryname> --admin-enabled true
-$u = az acr credential show -n <uniqueregistryname> --query username -o tsv
-$p = az acr credential show -n <uniqueregistryname> --query "passwords[0].value" -o tsv
 az containerapp create -n crypt-keeper -g crypt-keeper-rg --environment crypt-keeper-env `
-  --image <uniqueregistryname>.azurecr.io/crypt-keeper:v1 `
-  --registry-server <uniqueregistryname>.azurecr.io --registry-username $u --registry-password $p `
+  --image ghcr.io/manishagarwal29/crypt-keeper:$sha `
   --ingress external --target-port 8080 --cpu 1 --memory 2Gi --min-replicas 0 --max-replicas 2 `
   --env-vars "CRYPT_KEEPER_ALLOWED_HOSTS=*.azurecontainerapps.io,localhost,127.0.0.1"
 python scripts/smoke_test.py https://<fqdn printed by the last command>
+
+# To ship a new version: steps 1, then
+az containerapp update -n crypt-keeper -g crypt-keeper-rg --image ghcr.io/manishagarwal29/crypt-keeper:$sha
 ```
 
-**What is deployed lags the repository.** The first Azure deployment was built before the zip download
-(`POST /revive/export`), the source-encoding fix and the `setup.py` dependency fix. Until you build and update the
-image (`az acr build ... -t crypt-keeper:v2 --no-logs .`, wait for `Succeeded`, then `az containerapp update ... --image ...:v2`),
-the live page has no download button. The new image was checked locally in public mode: all four listed packages give
-the same verdicts, and a downloaded patch applied cleanly to attrdict's original source.
+Resources and charges (list prices, checked when this was deployed): the resource group and the Consumption environment are
+free; the app is billed per second only while a replica runs, inside a monthly free grant of 180,000 vCPU-seconds and 360,000
+GiB-seconds (about 50 hours of this 1 vCPU / 2 GiB app); the log workspace that `env create` adds is free up to 5 GB a month.
+Expected cost for a demo: nothing. Both free allowances are shared with anything else in the subscription. Put a budget alert
+on the subscription, and remove everything after judging with `az group delete -n crypt-keeper-rg`.
 
 Notes:
-- The app has **no managed identity** (`identity: None`), so code in the container has no cloud token to
-  ask for. Do not add one. The registry pull uses the registry's admin credentials, kept as an app secret.
+- The app has **no managed identity** (`identity: None`) and no registry credentials, so code in the container has no cloud
+  token or secret to ask for. Do not add either.
 - `CRYPT_KEEPER_ALLOWED_HOSTS` must include `*.azurecontainerapps.io`, or every request is a 400.
-- `--min-replicas 0` costs nothing when idle; the first request after a pause is slow.
-- The registry (Basic SKU) has a small fixed monthly cost. To remove everything:
-  `az group delete -n crypt-keeper-rg`.
-- To ship a new version: `az acr build ... -t crypt-keeper:v2 --no-logs .`, wait for it, then
-  `az containerapp update -n crypt-keeper -g crypt-keeper-rg --image <registry>.azurecr.io/crypt-keeper:v2`.
+- `--min-replicas 0` costs nothing when idle; the first request after a pause takes a few seconds longer.
+- The rate limit is counted per replica. With `--max-replicas 2`, a client whose requests land on both replicas can make up
+  to twice the limit; at demo traffic there is one replica.
+- `az containerapp up --source .` (build in Azure) crashed on Windows with `'charmap' codec can't encode characters` while
+  streaming the build log, which is one more reason to build locally and push.
 
 ### Check the rate limit
 
-The limit has to key on the client's real address, which depends on how the host's proxy fills `X-Forwarded-For`. After
-deploying, wait 10 minutes after the smoke test, then send 31 requests with a different made-up address on the left each
-time; the 31st must still be refused:
+The limit has to key on the client's real address, which depends on how the host's proxy fills `X-Forwarded-For`. Send
+requests with a different made-up address on the left each time. If the limit keys on the real address, they are refused
+once the client's 30 are used up; if it trusted the made-up part, none would be.
+
+**Checked on Azure:** after the smoke test (12 requests), the 19th such request was the first refused (12 + 18 = 30), so
+Azure's proxy appends exactly one entry and the default `CRYPT_KEEPER_TRUSTED_PROXY_HOPS=1` is right.
 
 ```powershell
 $u = "https://<your-app>"

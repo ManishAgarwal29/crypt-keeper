@@ -12,6 +12,10 @@ earlier list. The packages that do come back are single-cause failures, such as 
 name that moved. When it cannot fix something it says so, with the exact error. The measured results are
 [below](#how-often-does-it-work).
 
+**Try it:** https://crypt-keeper.calmwater-33e05cb8.eastus2.azurecontainerapps.io/ (the first visit after a quiet spell takes a few seconds while it starts). The public site runs
+proof of life only for the four packages on its headstones; any other package gets the autopsy and revival without
+being executed. To check any package, run it locally (below).
+
 Built for **Kiroween 2026**, category **Frankenstein**.
 
 ## What it does
@@ -147,7 +151,7 @@ cannot make your browser send code to a local Crypt Keeper. Configure with
 
 **Public deployment.** The included `Dockerfile` runs proof of life only for a curated list of
 packages (`CRYPT_KEEPER_PROOF_ALLOWLIST`); everything else gets the autopsy and revival without
-being executed. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for Cloud Run steps, what was tested, and
+being executed. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for the Azure Container Apps steps (tested, live) and Cloud Run (written, not tested), what was tested, and
 what was not.
 
 ## Layout
