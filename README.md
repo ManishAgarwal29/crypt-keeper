@@ -110,7 +110,8 @@ indicative, not as a clean measurement.
 
 `undertaker/` re-triages a watchlist of abandoned packages and reports what changed since the last run: a package
 that became revivable, or published a new release. It is static (it runs no package code) and is meant to run
-nightly as a Kiro Crew job. The script and its tests are done; **the Crew job itself is untested**.
+nightly as a **Kiro Crew** script cron (job `d5a5eb68`, 3:00 AM IST). Its first run, triggered from the Crew CLI, succeeded
+in 26 s and flagged `Flask-Cache` as newly revivable, which the benchmark confirms.
 See [`undertaker/README.md`](undertaker/README.md).
 
 ## Run it

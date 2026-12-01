@@ -39,28 +39,35 @@ python scripts/smoke_test.py http://127.0.0.1:8000 --package NAME     # against 
 
 ## Running it nightly with Kiro Crew
 
-> **Not tested.** I wrote this from the Crew documentation ([Scheduling](https://kiro.dev/docs/crew/features/cron/))
-> and could not run Crew where this was built. The script itself is tested (`backend/tests/test_undertaker.py`);
-> the Crew job below is what you create, and you will see in Crew's Schedule page whether it works.
+**Running, as job `d5a5eb68`:** a Kiro Crew script cron, every night at 3:00 AM IST. Registered with Kiro Crew 0.13.1 on
+December 1, 2026, then triggered once from the CLI: Crew ran it in 25.7 s with status `success` (its own run record is in
+`crew-run-history.jsonl`). That run flagged `Flask-Cache` as newly revivable, and the benchmark had independently found
+that Flask-Cache does come back to life on Python 3.12.
 
-A Crew cron job is a natural-language prompt plus a schedule, created in Crew itself. From a terminal where the
-Crew CLI is installed (replace the path and the timezone):
+It is a **script** cron, not an agent job: Crew runs a Python function with no model, so a night costs no credits and gives
+the same report for the same PyPI. Crew provides the schedule, the run history, failure alerts and the dashboard.
+
+How it is wired (each point is something Crew enforces):
+- **Crew only runs scripts from `~/.kiro/crew/crons/`**, and scans them when the job is added. `crew_cron.py` here is the
+  shim; it is copied there as `undertaker.py`.
+- **Crew runs the script with its own bundled Python,** which does not have the backend's dependencies (httpx, pydantic).
+  So the shim uses only the standard library and runs `undertake.py` with a Python that has them
+  (`CRYPT_KEEPER_PYTHON`, default the one this was built with). A failed night raises, so Crew records it as an Error.
+- **Crew passes the function a context argument;** `run(*args, **kwargs)` accepts it.
 
 ```powershell
-kirocrew cron add "undertaker" "In the Crypt Keeper repository at C:\path\to\crypt-keeper, run: python undertaker/undertake.py . Read undertaker/REPORT.md and tell me, in a few lines, which packages need attention and why. For each package that is newly revivable or has a new release, say what to check next: run python scripts/smoke_test.py against a local Crypt Keeper server with --package NAME. The statuses are static predictions, not proof, and say so. Change no files except undertaker/state.json and undertaker/REPORT.md. Do not commit or push." --cron "0 3 * * *" --timezone "America/Los_Angeles" --no-persistent-session --timeout-secs 1800
+copy undertaker\crew_cron.py $env:USERPROFILE\.kiro\crew\crons\undertaker.py
+kirocrew cron add "undertaker" "Re-triage the Crypt Keeper watchlist of abandoned packages" --cron "0 3 * * *" `
+  --timezone "Asia/Kolkata" --script $env:USERPROFILE\.kiro\crew\crons\undertaker.py:run --timeout-secs 1800 `
+  --no-persistent-session --minimal-context
+kirocrew cron trigger <job id>        # run once now; the gateway must be running (`kirocrew gateway`)
+kirocrew cron list
 ```
 
-You can also ask Crew in chat to create the same job, or add it in the dashboard's Schedule panel. Then use
-`kirocrew cron trigger <job_id>` to run it once and read the run's log on the Schedule page.
-
-Things to know, from the Crew docs:
-- Jobs fire only while the Crew gateway is running. A run missed while it was down is not replayed.
-- The docs say recurring runs never get "auto-approve this session" trust. I have not seen how that plays out for
-  this job, so check the first run's log for tool calls that needed approval, and allow only what the job needs
-  (running the script, reading the report).
-- Each run's result goes to the dashboard notifications (and Slack, if configured).
-- If you want the job to be fully deterministic and need no model, Crew also supports script jobs (`--script`),
-  which must live under `~/.kiro/crew/crons/`. The agent job above is what lets it write a short briefing.
+Things to know:
+- Jobs fire only while the Crew gateway is running. A night missed while it was down is not replayed.
+- Each run's result goes to the dashboard notifications (and Slack, if configured). The report itself is
+  `undertaker/REPORT.md`, and `state.json` is what the next night compares against.
 
 ## Files
 

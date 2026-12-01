@@ -20,7 +20,7 @@ This page says what each Kiro feature did for the project, including where it di
 | Powers | Yes: imported from a folder, and its tool and skill used |
 | Property-based testing | Yes |
 | Kiro CLI, Kiro Web | No, so I cannot compare them with the IDE |
-| Kiro Crew | **Designed for, not run.** The nightly Undertaker script is built and tested; the Crew job that would schedule it is written down in `undertaker/README.md` but I have not created or run it |
+| Kiro Crew | Yes: the nightly Undertaker runs as a Crew script cron (job `d5a5eb68`); its first run succeeded |
 
 The revival itself does not use Crew. The Coroner (diagnosis) and the Necromancer (rewrites) are
 deterministic Python modules, not LLM calls. A rewrite that comes from a model cannot promise to
@@ -299,9 +299,19 @@ What is done: the script, the watchlist (14 packages whose latest release is old
 report, the tests. I ran the script against PyPI twice: the first night reported all 14 as new, the second reported
 no change.
 
-What is not done: **I have not created or run the Crew job.** I could not run Crew where this was built, so the
-command in `undertaker/README.md` is written from the documentation and is untested. Whether this qualifies for a
-Crew prize depends on how the rules define a Crew app; I would not claim it until the job has actually run.
+**It runs on Crew now.** On December 1 I registered it with Kiro Crew 0.13.1 as a script cron (job `d5a5eb68`, every night
+at 3:00 AM IST) and triggered it once. Crew ran it in 25.7 s with status `success` (Crew's own record:
+`undertaker/crew-run-history.jsonl`), and the report flagged `Flask-Cache` as newly revivable, which the benchmark had
+independently confirmed.
+
+I chose a script cron over an agent job on purpose: the triage is deterministic, so a model adds cost and variation and
+nothing else. Crew contributes what a script cannot do alone: the schedule, the run history, failure alerts and the dashboard.
+
+Three things Crew enforced that the docs did not make obvious, each found when it refused or failed:
+- Scripts must live under `~/.kiro/crew/crons/`, and are security-scanned when the job is added; a shim lives there.
+- Crew runs the script with its own bundled Python, which lacks the backend's dependencies, so the shim uses only the
+  standard library and runs the Undertaker with a Python that has them.
+- Jobs fire only while the gateway is running, and a night missed while it is down is not replayed.
 
 The static triage is also not a good predictor. Of the four development packages it called `flask-restplus`
 revivable (it is still dead) and `hyper` "needs a person" (it came back with 95 tests passing). The report says so.

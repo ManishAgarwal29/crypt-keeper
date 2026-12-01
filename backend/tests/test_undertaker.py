@@ -236,6 +236,41 @@ def test_the_script_runs_end_to_end_and_the_second_night_notices_a_new_release(t
     assert "new release appeared" in rep.read_text(encoding="utf-8")
 
 
+def _load_crew_shim():
+    spec = importlib.util.spec_from_file_location("crew_cron", ROOT / "undertaker" / "crew_cron.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_crew_shim_imports_only_the_standard_library():
+    """Crew runs it with its own bundled Python, which has none of the backend's dependencies."""
+    import ast
+    import sys
+
+    tree = ast.parse((ROOT / "undertaker" / "crew_cron.py").read_text(encoding="utf-8"))
+    imported = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert imported <= set(sys.stdlib_module_names), imported - set(sys.stdlib_module_names)
+
+
+def test_the_crew_shim_accepts_crews_context_argument_and_raises_on_failure(monkeypatch):
+    shim = _load_crew_shim()
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        return SimpleNamespace(returncode=calls_code[0], stdout="Watched 14 packages; 0 changes", stderr="boom")
+
+    calls_code = [0]
+    monkeypatch.setattr(shim.subprocess, "run", fake_run)
+    assert shim.run({"job": "d5a5eb68"}) == "Watched 14 packages; 0 changes"
+    assert calls[0][-1].endswith("undertake.py")
+    calls_code[0] = 2
+    with pytest.raises(RuntimeError, match="status 2"):
+        shim.run({"job": "d5a5eb68"})
+
+
 def test_a_corrupt_state_file_stops_the_run_without_touching_it(tmp_path, monkeypatch):
     state, wl = tmp_path / "state.json", tmp_path / "w.txt"
     state.write_text("not json", encoding="utf-8")

@@ -2,7 +2,7 @@
   "packages": {
     "BeautifulSoup": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 3,
       "error": null,
       "files_changed": 0,
@@ -12,27 +12,27 @@
     },
     "Flask-Cache": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 2,
       "error": null,
-      "files_changed": 0,
+      "files_changed": 1,
       "last_release": "2014-04-21",
-      "manual_items": 2,
-      "status": "needs_human"
+      "manual_items": 0,
+      "status": "revivable"
     },
     "Flask-Script": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 6,
       "error": null,
-      "files_changed": 0,
+      "files_changed": 1,
       "last_release": "2017-09-06",
-      "manual_items": 6,
+      "manual_items": 5,
       "status": "needs_human"
     },
     "args": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 0,
       "error": null,
       "files_changed": 0,
@@ -42,7 +42,7 @@
     },
     "attrdict": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 6,
       "error": null,
       "files_changed": 4,
@@ -52,7 +52,7 @@
     },
     "flask-restplus": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 2,
       "error": null,
       "files_changed": 2,
@@ -62,7 +62,7 @@
     },
     "fudge": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 3,
       "error": null,
       "files_changed": 0,
@@ -72,7 +72,7 @@
     },
     "hyper": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 8,
       "error": null,
       "files_changed": 2,
@@ -82,7 +82,7 @@
     },
     "mox": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 3,
       "error": null,
       "files_changed": 0,
@@ -92,17 +92,17 @@
     },
     "pep8": {
       "blockers": [],
-      "checked_on": "2026-11-25",
-      "code_findings": 11,
+      "checked_on": "2026-12-01",
+      "code_findings": 10,
       "error": null,
-      "files_changed": 0,
+      "files_changed": 1,
       "last_release": "2017-10-24",
-      "manual_items": 11,
+      "manual_items": 9,
       "status": "needs_human"
     },
     "python-gflags": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 2,
       "error": null,
       "files_changed": 0,
@@ -112,17 +112,17 @@
     },
     "suds-jurko": {
       "blockers": [],
-      "checked_on": "2026-11-25",
-      "code_findings": 29,
+      "checked_on": "2026-12-01",
+      "code_findings": 26,
       "error": null,
       "files_changed": 0,
       "last_release": "2014-01-24",
-      "manual_items": 29,
+      "manual_items": 25,
       "status": "needs_human"
     },
     "unittest2": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 1,
       "error": null,
       "files_changed": 1,
@@ -132,7 +132,7 @@
     },
     "xlwt": {
       "blockers": [],
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-01",
       "code_findings": 0,
       "error": null,
       "files_changed": 0,
