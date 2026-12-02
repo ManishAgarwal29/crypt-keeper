@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #08090e; --panel: #12141c; --panel-2: #191c28; --border: #272b3a; --text: #e8e8ee; --muted: #a3a9b8;
+    --accent: #7cff9b; --danger: #ff8080; --warn: #ffd166; --info: #8ab4ff;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 800px; overflow: hidden; }
+  body {
+    color: var(--text); font: 17px/1.5 var(--sans);
+    background: radial-gradient(1200px 600px at 50% -10%, #1a1640 0%, rgba(26, 22, 64, 0) 60%),
+                radial-gradient(900px 500px at 90% 110%, rgba(124, 255, 155, 0.06), rgba(0, 0, 0, 0) 60%), var(--bg);
+  }
+  .moon { position: absolute; top: 34px; right: 70px; width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f4f1dc 0%, #cfcaa8 55%, #8f8b72 100%);
+    box-shadow: 0 0 50px 14px rgba(240, 236, 200, 0.16); opacity: 0.85; }
+  .page { display: none; padding: 46px 64px; height: 800px; flex-direction: column; }
+  .page.on { display: flex; }
+  .kicker { color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; font-size: 13px; }
+  h1 { margin: 6px 0 4px; font: 700 46px/1.1 var(--serif); color: var(--accent); letter-spacing: 0.03em;
+    text-shadow: 0 0 18px rgba(124, 255, 155, 0.45); }
+  .sub { color: var(--muted); margin: 0 0 26px; font-size: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  code { font: 0.9em var(--mono); background: rgba(255, 255, 255, 0.07); padding: 0.1em 0.35em; border-radius: 4px; }
+  .foot { margin-top: auto; color: var(--muted); font-size: 14px; }
+  b.g { color: var(--accent); } b.r { color: var(--danger); } b.y { color: var(--warn); }
+
+  /* how it works */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .step { position: relative; }
+  .step .n { color: var(--accent); font: 700 15px var(--mono); }
+  .step h3 { margin: 4px 0 6px; font: 700 23px var(--serif); }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .step:not(:last-child)::after { content: "\2192"; position: absolute; right: -14px; top: 40px; color: var(--accent); font-size: 18px; }
+  .band { margin-top: 18px; display: flex; gap: 18px; align-items: center; border-color: rgba(138, 180, 255, 0.5); }
+  .band h3 { margin: 0; font: 700 22px var(--serif); color: var(--info); white-space: nowrap; }
+  .band p { margin: 0; color: var(--muted); font-size: 15px; }
+  .rule { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rule .panel p { margin: 0; font-size: 15.5px; }
+
+  /* numbers */
+  .big { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+  .hero { text-align: center; border-color: rgba(124, 255, 155, 0.55); display: flex; flex-direction: column; justify-content: center; }
+  .hero .num { font: 700 92px/1 var(--serif); color: var(--accent); text-shadow: 0 0 24px rgba(124, 255, 155, 0.35); }
+  .hero .what { font-size: 19px; margin-top: 8px; }
+  .hero .ci { color: var(--muted); margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px dashed var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+  td.n { font-family: var(--mono); white-space: nowrap; }
+  .notes { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .notes .panel { font-size: 15px; color: var(--muted); }
+  .notes .panel b { color: var(--text); }
+
+  /* kiro */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid .panel h3 { margin: 0 0 6px; font: 700 21px var(--serif); color: var(--accent); }
+  .grid .panel p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .grid .panel.crew { border-color: rgba(138, 180, 255, 0.55); }
+  .grid .panel.crew h3 { color: var(--info); }
+
+  /* undertaker */
+  .two { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; }
+  .rec div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 16px; }
+  .rec div span:first-child { color: var(--muted); }
+  .ok { color: var(--accent); font-weight: 700; }
+  .attn { margin-top: 14px; border-color: rgba(255, 209, 102, 0.6); background: rgba(255, 209, 102, 0.06); }
+  .attn h3 { margin: 0 0 6px; color: var(--warn); font: 700 19px var(--serif); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid; }
+  .pill.rev { color: var(--accent); border-color: var(--accent); }
+  .pill.hum { color: var(--warn); border-color: var(--warn); }
+  .pill.alv { color: var(--info); border-color: var(--info); }
+  .small td, .small th { padding: 5px 6px; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<div class="moon"></div>
+
+<section class="page" id="how">
+  <div class="kicker">Kiroween 2026 · Frankenstein</div>
+  <h1>How Crypt Keeper works</h1>
+  <p class="sub">Five stages, streamed live. Diagnosis and rewrites are deterministic Python: no LLM, every change explainable.</p>
+  <div class="flow">
+    <div class="panel step"><div class="n">01</div><h3>Exhume</h3><p>Fetch the package from PyPI or GitHub. Archives are read in memory, never unpacked.</p></div>
+    <div class="panel step"><div class="n">02</div><h3>Autopsy</h3><p>Parse the code: removed APIs with the Python that removed them, Python 2 syntax, dead dependencies.</p></div>
+    <div class="panel step"><div class="n">03</div><h3>Resurrect</h3><p>Rewrite only drop-in fixes, keeping comments and formatting. Convert real Python 2. Cap broken dependencies.</p></div>
+    <div class="panel step"><div class="n">04</div><h3>Proof of life</h3><p>Run the original and the revived package side by side on the target Python, with their own tests.</p></div>
+    <div class="panel step"><div class="n">05</div><h3>Take it</h3><p>Download a patch that applies with <code>git apply</code>, the revived files and a report.</p></div>
+  </div>
+  <div class="panel band"><h3>The Undertaker</h3><p>A nightly <b>Kiro Crew</b> job re-checks a watchlist of abandoned packages and flags the ones that became revivable or published a new release.</p></div>
+  <div class="rule">
+    <div class="panel"><p><b class="g">The verdict comes from running it.</b> Resurrected, already alive, still dead, regressed, or unverified when it cannot tell, for example on the wrong Python.</p></div>
+    <div class="panel"><p><b class="y">When it cannot fix something, it says so,</b> with the exact error and what to try next. It never claims a revival it did not see.</p></div>
+  </div>
+  <div class="foot">github.com/ManishAgarwal29/crypt-keeper</div>
+</section>
+
+<section class="page" id="numbers">
+  <div class="kicker">Measured, not claimed</div>
+  <h1>How often does it work?</h1>
+  <p class="sub">Old PyPI packages picked by a written rule (last release before 2021, has an sdist), run on Python 3.12.</p>
+  <div class="big">
+    <div class="panel hero">
+      <div class="num">5 of 14</div>
+      <div class="what">dead packages brought back,<br>on a list <b>nothing was tuned on</b></div>
+      <div class="ci">36% · 95% interval 16% to 61% · the previous version brought back 3 of the same 14</div>
+    </div>
+    <div class="panel">
+      <table>
+        <tr><th>List</th><th>Dead</th><th>Brought back</th></tr>
+        <tr><td><b>Clean list</b>, final code</td><td class="n">14</td><td class="n"><b class="g">5</b> (36%)</td></tr>
+        <tr><td>Same list, previous code</td><td class="n">14</td><td class="n">3 (21%)</td></tr>
+        <tr><td>Same list, rerun a day later</td><td class="n">14</td><td class="n">5, identical</td></tr>
+        <tr><td>Lists it was tuned on</td><td class="n">20 / 16</td><td class="n">6 / 6</td></tr>
+      </table>
+      <p style="color: var(--muted); font-size: 14.5px; margin: 12px 0 0;">The tuned lists flatter it, so the headline is the clean list. The intervals overlap: an improvement I can show, not one I can prove at this size.</p>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="panel"><b>The demo packages</b> are the ones it was built on: <code>attrdict</code>, <code>hyper</code> and <code>unittest2</code> come back, <code>flask-restplus</code> does not.</div>
+    <div class="panel"><b>What stays dead</b> is mostly Python 2 code, a dependency that removed a name, or a dependency with no wheel for 3.12. Each case says why.</div>
+    <div class="panel"><b>Found by the benchmark:</b> dropped <code># coding:</code> files, unread <code>setup.py</code> dependencies, and a cap change that broke a working package. All fixed and tested.</div>
+  </div>
+  <div class="foot">Every package, run and caveat: docs/BENCHMARK.md</div>
+</section>
+
+<section class="page" id="kiro">
+  <div class="kicker">Built with Kiro</div>
+  <h1>How Kiro built it</h1>
+  <p class="sub">Kiro IDE, spec first, with Kiro Crew running the nightly job. About 1,180 tests, 58 of them property-based.</p>
+  <div class="grid">
+    <div class="panel"><h3>Spec</h3><p>Requirements, design and ordered tasks set the build order. The acceptance criteria became the property tests.</p></div>
+    <div class="panel"><h3>Steering</h3><p>Four files. They keep the Coroner and Necromancer pure; <code>sandbox-safety.md</code> loads only when risky code is edited.</p></div>
+    <div class="panel"><h3>Hooks</h3><p>Tests on save, the full suite after each task, and a safety review on every sandbox change. It caught a real fail-open.</p></div>
+    <div class="panel"><h3>MCP server</h3><p>Shares the app's own exhumer with Kiro, so Kiro looks packages up with the same code the app uses.</p></div>
+    <div class="panel"><h3>Custom agents</h3><p>A read-only <code>sandbox-auditor</code> found 12 security issues, all fixed and tested. <code>grave-digger</code> triages packages.</p></div>
+    <div class="panel"><h3>Skills &amp; a power</h3><p>Two skills, and the repo is a Kiro power, imported and used from another workspace.</p></div>
+    <div class="panel"><h3>Property tests</h3><p>Rewrites are idempotent, no module is dropped, patches round-trip through <code>git apply</code>, the rate limit holds.</p></div>
+    <div class="panel"><h3>Mutation checks</h3><p>Fixes were broken on purpose to prove a test fails. Survivors showed real gaps, which became tests.</p></div>
+    <div class="panel crew"><h3>Kiro Crew</h3><p>The Undertaker runs nightly as a Crew script cron (job <code>d5a5eb68</code>): no model, no credits. First run: success.</p></div>
+  </div>
+  <div class="foot">Details and what did not work: docs/KIRO_USAGE.md · the .kiro/ folder</div>
+</section>
+
+<section class="page" id="undertaker">
+  <div class="kicker">Kiro Crew · nightly</div>
+  <h1>The Undertaker keeps watch</h1>
+  <p class="sub">Every night it re-triages a watchlist of abandoned packages with Crypt Keeper's own Coroner and Necromancer.</p>
+  <div class="two">
+    <div>
+      <div class="panel rec">
+        <div><span>Crew job</span><span><code>d5a5eb68</code> · script cron</span></div>
+        <div><span>Schedule</span><span>every night, 3:00 AM IST</span></div>
+        <div><span>First run</span><span class="ok">success · 25.7 s</span></div>
+        <div><span>Model / credits</span><span>none: deterministic</span></div>
+        <div><span>Watching</span><span>14 packages, last released before 2021</span></div>
+      </div>
+      <div class="panel attn">
+        <h3>Needs your attention</h3>
+        <div><b>Flask-Cache</b>: was needs_human, now revivable. Every removed API in it can be rewritten.</div>
+        <div style="color: var(--muted); font-size: 14.5px; margin-top: 6px;">Checked: proof of life confirms Flask-Cache comes back on Python 3.12.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <table class="small">
+        <tr><th>Package</th><th>Status</th><th>Last release</th><th>Rewritten</th></tr>
+        <tr><td>Flask-Cache</td><td><span class="pill rev">revivable</span></td><td>2014-04-21</td><td class="n">1 file</td></tr>
+        <tr><td>attrdict</td><td><span class="pill rev">revivable</span></td><td>2019-02-01</td><td class="n">4 files</td></tr>
+        <tr><td>unittest2</td><td><span class="pill rev">revivable</span></td><td>2015-06-30</td><td class="n">1 file</td></tr>
+        <tr><td>flask-restplus</td><td><span class="pill rev">revivable</span></td><td>2019-08-12</td><td class="n">2 files</td></tr>
+        <tr><td>hyper</td><td><span class="pill hum">needs a person</span></td><td>2016-09-27</td><td class="n">2 files</td></tr>
+        <tr><td>Flask-Script</td><td><span class="pill hum">needs a person</span></td><td>2017-09-06</td><td class="n">1 file</td></tr>
+        <tr><td>suds-jurko</td><td><span class="pill hum">needs a person</span></td><td>2014-01-24</td><td class="n">0 files</td></tr>
+        <tr><td>xlwt</td><td><span class="pill alv">alive</span></td><td>2017-08-22</td><td class="n">0 files</td></tr>
+        <tr><td colspan="4" style="color: var(--muted);">and 6 more, in undertaker/REPORT.md</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot">The status is a static prediction, and the report says so: <code>flask-restplus</code> is triaged revivable but stays dead when run.</div>
+</section>
+
+<script>
+  const id = location.hash.slice(1) || "how";
+  document.getElementById(id).classList.add("on");
+</script>
+</body>
+</html>

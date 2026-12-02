@@ -383,6 +383,6 @@ stricter than it needed to be (any unpacking target is safe after `[:4]`, which 
 
 - Pin the transitive dependencies of the listed packages by hash.
 - Run proof of life in a container with real isolation. The current sandbox is not a security boundary.
-- Use the `necromancer` agent on a real change, and try the CLI, Web and Crew, none of which I have used.
+- Use the `necromancer` agent on a real change, and try the Kiro CLI and Kiro Web, which I have not used.
 - Make Python 2 conversion semantic. Today it fixes syntax only (lib2to3), not text versus bytes or integer division.
 - Handle data files and C extensions, which the exhumer skips.
