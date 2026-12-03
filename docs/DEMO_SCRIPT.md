@@ -1,76 +1,82 @@
 # Demo script (under 3 minutes)
 
-Judges are not required to watch past three minutes, so the strongest moment comes first and the
-video states the problem in one breath. Record the **live site**, since that is what judges can open:
-`https://crypt-keeper.calmwater-33e05cb8.eastus2.azurecontainerapps.io/`. The numbers below come
-from a rehearsal against it (Python 3.12, Azure Container Apps), so they are what the screen will show.
+Judges are not required to watch past three minutes, so the strongest moment comes first. Record the **live site**,
+since that is what judges can open: `https://crypt-keeper.calmwater-33e05cb8.eastus2.azurecontainerapps.io/`.
+
+The plan is to record four short clips and join them in an editor (Clipchamp is built into Windows 11): the
+**site**, the **Kiro IDE**, the **Kiro Crew app** and a **closing card**. Cut the waiting while a run is in
+progress, and keep every verdict at normal speed.
 
 ## Before recording
 
-- [ ] **Confirm the live URL still exists.** On 2026-11-26 the host above did not resolve in DNS (GitHub and PyPI
-      did), so the Azure app may have been stopped or deleted. Open it, run `python scripts/smoke_test.py <URL>`,
-      and redeploy with `docs/DEPLOY.md` if it is gone. Do not record until it answers.
-- [ ] **Wake the app.** It scales to zero, so the first request after a pause is slow. Open the URL and
-      run `attrdict` once about a minute before recording; do not record that first run.
-- [ ] The hint under the form must say **"Proof of life will run on Python 3.12.x"**. If it says "not
-      installed", the verdicts will read unverified.
-- [ ] Browser at 1920x1080, zoom 110%, one tab, notifications off, bookmarks and other tabs hidden.
-- [ ] Rehearse the four headstones once in a row. Expect: attrdict 11 s, hyper 19 s, unittest2 19 s,
-      flask-restplus 20 s. Run `python scripts/smoke_test.py <URL>` first; all checks must pass for the first three.
-      For `flask-restplus` the "verdict is resurrected" check fails on purpose: it is the still-dead example.
-- [ ] Only the four headstones run proof of life on the public site. Do not type another package into
-      the box for the main take; it gets an autopsy and diff but no verdict (that is the right behaviour,
-      and worth one sentence if you show it).
-- [ ] Do not demo `boto` (about 3 minutes) or `nose` (Python 2, no automatic fix).
-- [ ] Optional second take on the local app (`cd backend; python -m uvicorn api.main:app --port 8000`)
-      for any package you like, if you want to show it working beyond the four.
+- [ ] **No smoke test in the 10 minutes before recording.** The public site allows 30 heavy requests per visitor per
+      10 minutes. One take of this script uses about 10. If a run shows "too many requests", wait 10 minutes.
+- [ ] **Wake the app.** It scales to zero, and the first page load after a pause took 29 s on 2026-12-02. About a
+      minute before recording, open the URL and run `attrdict` once. Do not record that run.
+- [ ] The hint under the form must say **"Proof of life will run on Python 3.12.x"**. If it says "not installed",
+      the verdicts will read unverified.
+- [ ] Browser at 1920x1080, zoom 110%, one tab, notifications off (Windows: Focus / Do not disturb), bookmarks bar hidden.
+- [ ] Kiro IDE open on the repo with the `.kiro/` folder expanded in the explorer. Close other editors and terminals.
+- [ ] Kiro Crew app open on the **Schedule** page with the `undertaker` job (`d5a5eb68`) and its successful run
+      visible. If the app does not open, show `undertaker/crew-run-history.jsonl` in the IDE instead.
+- [ ] `docs/gallery/09-honest-numbers.png` and `docs/gallery/01-graveyard.png` ready for the end.
+- [ ] Only the four headstones run proof of life on the public site. Do not type another package in this take.
+- [ ] Expected run times when warm: attrdict about 11 s, hyper 19 to 29 s, flask-restplus about 20 s.
 
-## Timeline
+## Shot list and narration
+
+About 380 words. At a calm 140 words a minute that is 2:45, which leaves room for pauses on the verdicts.
+
+The times match a pre-cut silent video (2:54, 1080p) recorded from the live site on 2026-12-02 by a scripted browser.
+In that video the Kiro and Crew segments are a PowerShell session in the repo. The commands are typed on screen and
+every output is the real output of that command, captured on 2026-12-03 (including the full test run, whose
+5:34 wait is cut). The Crew lines come from the `kirocrew` CLI.
 
 | Time | On screen | Say |
 |---|---|---|
-| 0:00 to 0:15 | The page, the four headstones | "Thousands of Python packages are abandoned. When Python moves on, they break, and people fork and suffer or rewrite. Crypt Keeper digs one up, finds why it died, fixes what it safely can, and then runs the result to prove what came back." |
-| 0:15 to 0:55 | Click **attrdict**. The ritual stages tick. Verdict: **It lives!** | "attrdict was last released in 2019. On Python 3.12 it dies on one line: `from collections import Mapping`. Watch the ritual: exhume, autopsy, resurrect, then proof of life on the original and the revived package, in parallel." (Pause on the red **Dead** card with the exact error, then the green **Alive** card.) |
-| 0:55 to 1:15 | Autopsy report, then the diff. Click **Download the revival (.zip)** | "The autopsy names the cause. The fix is a precise text edit: comments and formatting stay. It moved the import to `collections.abc`. And you can take it with you: one click gives a patch you apply with git, the revived files and a report." (Show the zip's file list, or run `git apply` on it, if you have the seconds.) |
-| 1:15 to 1:45 | Click **hyper** | "Same idea, bigger payoff. hyper, an HTTP/2 library from 2016. Before revival it cannot even be imported, so its own tests mostly error out. After: 95 of its tests pass. Some still fail, 13 of them. The revival fixes what broke on Python 3.12, not every bug in a ten-year-old library. The proof is the package's own test suite, not a claim." (Say the 13 out loud, or show the red count.) |
-| 1:45 to 2:05 | Click **flask-restplus** | "It does not always work. flask-restplus needs a function that newer werkzeug removed. Crypt Keeper caps werkzeug below that release, but the old Flask that pulls in needs a MarkupSafe too old to install on Python 3.12. It says so: still dead, and it shows what to try next. A tool that only reports wins is not worth trusting." |
-| 2:05 to 2:40 | Cut to the repo: `.kiro/` folder | "Built with Kiro. A spec with 8 requirements and 13 tasks drove the order. Steering kept the Coroner and Necromancer pure, which is why there are 39 property-based tests on them. Three hooks: quick tests on save, the full suite after each task, and a safety review whenever the sandbox changes. An MCP server shares the exhumer with the app, and a read-only auditor agent reviewed the sandbox, found 12 problems, and all 12 are fixed and tested." |
-| 2:40 to 2:55 | `docs/BENCHMARK.md`: the headline numbers | "About 1,100 tests. And I measured it honestly: on a fresh list of old packages nothing was tuned on, 14 were dead on Python 3.12. The previous version brought back 3, the final one 5. That is a small sample and the intervals overlap, and I say so in the repo. Its autopsy named the cause for 10 of 19 on an earlier list, all of the Python 2 ones, and missed the rest. The benchmark also found bugs in the tool, and I fixed them and measured again." |
-| 2:55 to 3:00 | Title card with the repo URL | "Crypt Keeper. It tells you why it died, fixes what it can, and shows you the proof." |
+| 0:00 to 0:12 | The graveyard page, the four headstones | "Thousands of Python packages are abandoned, and when Python moves on, they break. Crypt Keeper digs one up, finds out why it died, fixes what it safely can, and runs it to prove it." |
+| 0:12 to 0:36 | Click **attrdict**. The stages tick: Exhume, Autopsy, Resurrect, Proof of life. Hold on the red **Dead** card, then the green **Alive** card and **It lives!** | "attrdict, last released in 2019. Watch the ritual: exhume it from PyPI, run the autopsy, resurrect it, then run proof of life on the original and the revived package side by side. The original dies on one line, `from collections import Mapping`. The revived one: it lives." |
+| 0:36 to 0:58 | Scroll to the **Autopsy report**, then the diff. Click **Download the revival (.zip)** | "The autopsy names the cause and the Python version that removed it. The fix is an exact text edit that keeps comments and formatting: `collections` becomes `collections.abc`. No AI writes this code, so every change can be explained and tested. One click downloads a git patch, the revived files and a report." |
+| 0:58 to 1:23 | Click **hyper** (cut the wait). Hold on the test counts | "hyper, an HTTP/2 library from 2016. Before revival it can't even be imported. After revival it runs its own test suite: 95 tests pass. 13 still fail or error, and the screen says so. The proof is the package's own tests, not a claim." |
+| 1:23 to 1:46 | Click **flask-restplus**. Hold on **Still dead** and **What to try next** | "It doesn't always work. flask-restplus needs a function that newer werkzeug removed. Capping werkzeug pulls in an old Flask that needs a MarkupSafe that no longer installs on Python 3.12. So it says still dead, shows the exact error, and suggests what to try next." |
+| 1:46 to 2:21 | Terminal: `tree .kiro`, the 17 done tasks, `pytest` (1171 passed, 11 skipped), the safety hook, the auditor agent, `mcp.json` | "I built it entirely in Kiro. A spec with 8 requirements and 17 tasks set the order. Steering keeps the Coroner and Necromancer pure, so 58 of the 1,182 tests are property-based. Three hooks run the tests and a safety review on every sandbox edit, and that hook caught two security bugs I wrote. A read-only auditor agent found 12 issues, all fixed or documented. An MCP server, a skill and a power give Kiro the same exhumer the app uses." |
+| 2:21 to 2:36 | Terminal: `kirocrew cron list` (job `d5a5eb68`), `kirocrew cron history` (success, 25.7 s), the Undertaker report with Flask-Cache | "Kiro Crew runs the Undertaker every night. It re-checks 14 abandoned packages and reports which ones can now be revived. Its first run flagged Flask-Cache, and the benchmark confirms that one comes back." |
+| 2:36 to 2:48 | `09-honest-numbers.png` | "And the honest number: on a fresh list it had never seen, 5 of 14 dead packages came back, up from 3. It's a small sample, and the repo says so." |
+| 2:48 to 2:54 | `01-graveyard.png` with the repo URL on top | "Crypt Keeper. Why it died, what it fixed, and the proof." |
 
-If a run is slow on camera, start the next package's run while you narrate the previous one, or
-speed up the waiting stretch in editing and keep the verdict at normal speed.
+If you are short of time, cut from the Kiro section first (drop the MCP sentence), never from the verdicts.
 
 ## Things not to say
 
 - Do not say Crypt Keeper "revives X% of abandoned packages" without the denominator. The honest line is 5 of 14
-  dead packages in a list nothing was tuned on (36%, interval 16% to 61%; the previous version got 3 of 14; see `docs/BENCHMARK.md`). The four headstones are the ones it was built on.
-- Do not say it was built with, or runs on, Kiro Crew. The Undertaker script exists and is tested; the Crew job has
-  not been created or run.
-
+  dead packages in a list nothing was tuned on (36%, interval 16% to 61%; the previous version got 3 of 14; see
+  `docs/BENCHMARK.md`). The four headstones are the ones it was built on.
+- Do not say the revival runs on Kiro Crew or uses an LLM. The Undertaker is a Crew **script** cron (job `d5a5eb68`);
+  the revival itself is deterministic Python.
 - Do not call the sandbox "secure". It is not a security boundary; the README says so.
 - Do not say it reliably converts Python 2 code. It converts syntax with lib2to3 and the tests may still fail.
 - Do not say the autopsy predicts every cause. It names Python 2 code and removed standard-library names. It does
   not name names a third-party dependency removed, or imports a package forgot to declare (see `docs/DIAGNOSIS.md`).
   The proof-of-life error is what shows those.
-- Do not say the verdict proves the package works everywhere. It proves it imports and passes the
-  tests that ran, on the stated Python.
+- Do not say the verdict proves the package works everywhere. It proves it imports and passes the tests that ran,
+  on the stated Python.
 
-## Submission checklist (from the Devpost rules)
+## Recording and upload
 
-- [ ] Category: **Frankenstein** or **Resurrection** (decide before recording; the opening line should
-      match it: "stitched together from four technologies" or "brings dead packages back to life").
-- [ ] Public GitHub repo with an open-source license detected (MIT is in place).
-- [ ] `/.kiro` is committed and not in `.gitignore` (it is not).
-- [ ] **URL to the working app.** Deploy with `docs/DEPLOY.md`, then run
-      `python scripts/smoke_test.py <URL>`. The public build runs proof of life only for the four
-      headstones; any other package gets the autopsy and revival without a verdict. Put the URL
-      and a one-line note about that in the Devpost form, and say judges can also run it locally.
-- [ ] Text description of features and functionality (the README is a good base).
-- [ ] Demo video under 3 minutes, public on YouTube, no copyrighted music.
-- [ ] Kiro usage write-up (`docs/KIRO_USAGE.md`). Check its caveats are still true before submitting.
-- [ ] Bonus: social post starting with `#KiroweenHackathon26` during the submission period, and a
-      public blog post that says it was written for the Kiroween 2026 hackathon. Add both URLs.
-- [ ] Request the 4,000 free Kiro credits by Dec 1, 12:00 pm PT. Deadline: Dec 4, 2:00 pm PT.
-- [x] `Overview.md` (Devpost's text, not part of the project) is removed from the repository; it is still in git history.
-- [x] The LICENSE names the copyright holder (Manish Agarwal).
+- Record with OBS Studio (Display Capture) or Clipchamp's screen recorder. Record the voice over the clips
+  afterwards if talking while clicking is hard. Keep the voice and the clicks in time with each other.
+- Use no music, or only music from YouTube's Audio Library. No copyrighted music.
+- Export at 1080p and check that the length is **under 3:00**.
+- Upload to YouTube as **Public**. The form does not accept unlisted videos. Suggested title: "Crypt Keeper: reviving
+  dead Python packages with Kiro (Kiroween 2026)". Put the live URL and the repo URL in the description.
+- Open the video in a private window to check that it plays when you are signed out, then paste the URL into Devpost.
+
+## Submission checklist
+
+- [x] Category: **Frankenstein**.
+- [x] Public GitHub repo with an MIT license; `/.kiro` committed and not in `.gitignore`.
+- [x] Live app URL and testing notes in the Devpost form.
+- [x] Kiro usage write-up (`docs/KIRO_USAGE.md`).
+- [x] Social post and blog post published, URLs added.
+- [ ] Demo video under 3 minutes, **Public** on YouTube, URL added.
+- [ ] Submit before **Dec 4, 2:00 pm PT**.

@@ -31,7 +31,7 @@ triage; they do not generate the revival code.
 ## Spec-driven development
 
 The spec is in [`.kiro/specs/crypt-keeper-core/`](../.kiro/specs/crypt-keeper-core/): 8
-requirements with acceptance criteria, a design, and 13 ordered tasks, all done.
+requirements with acceptance criteria, a design, and 17 ordered tasks, all done (13 planned, 4 added from the benchmark).
 
 What the spec did well:
 
